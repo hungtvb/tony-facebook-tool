@@ -48,6 +48,9 @@ export default async function DashboardPage() {
             <Link href="/dashboard/bulk" className="rounded-[8px] px-3 py-2 text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)] font-medium">
               Bulk & Hàng đợi
             </Link>
+            <Link href="/dashboard/inbox" className="rounded-[8px] px-3 py-2 text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)] font-medium flex items-center justify-between">
+              <span>Hộp thư</span><InboxBadge />
+            </Link>
             <Link href="/billing" className="rounded-[8px] px-3 py-2 text-[var(--color-iron)] hover:text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)]">
               Gói & thanh toán
             </Link>
