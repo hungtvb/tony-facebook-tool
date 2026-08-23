@@ -43,3 +43,5 @@ next-env.d.ts
 # prisma sqlite
 *.db
 *.db-journal
+playwright-report/
+test-results/
