@@ -191,4 +191,33 @@ test.describe("E2E Tony Facebook Tool", () => {
     await p2.quota.update({ where: { userId_period: { userId: u!.id, period } }, data: { count: 3 } });
     await p2.$disconnect();
   });
+
+  test("inbox: unread filter + mark read", async ({ request }) => {
+    const prisma = new PrismaClient();
+    const evId = "e2e-inbox-" + Date.now();
+    await prisma.webhookEvent.create({ data: { eventId: evId, fbPageId: "e2e_page_1", type: "feed", payload: JSON.stringify({ message: "hello inbox" }), read: false } });
+    const r1 = await request.get("/api/inbox?unread=1", { headers: { Cookie: sessionCookie } });
+    expect(r1.status()).toBe(200);
+    const j1 = (await r1.json()) as { events: Array<{ id: string; read: boolean }>; unreadCount: number };
+    expect(j1.unreadCount).toBeGreaterThanOrEqual(1);
+    expect(j1.events.some((e) => e.read === false)).toBe(true);
+    const target = j1.events.find((e) => !e.read)!;
+    const r2 = await request.patch("/api/inbox", { headers: { Cookie: sessionCookie, "Content-Type": "application/json" }, data: { id: target.id } });
+    expect(r2.status()).toBe(200);
+    const r3 = await request.get("/api/inbox", { headers: { Cookie: sessionCookie } });
+    const j3 = (await r3.json()) as { events: Array<{ id: string; read: boolean }> };
+    expect(j3.events.find((e) => e.id === target.id)?.read).toBe(true);
+    await prisma.webhookEvent.deleteMany({ where: { eventId: evId } });
+    await prisma.$disconnect();
+  });
+
+  test("inbox UI: page renders + requires auth redirect", async ({ page }) => {
+    await page.goto("/dashboard/inbox");
+    await expect(page).toHaveURL(/\/login/);
+    // with session
+    await page.context().addCookies([{ name: "__tony_session", value: sessionCookie.split("=")[1]!, domain: "localhost", path: "/" }]);
+    await page.goto("/dashboard/inbox");
+    await expect(page.getByRole("heading", { name: /Hộp thư/ })).toBeVisible();
+    await expect(page.getByText("Webhook realtime")).toBeVisible();
+  });
 });
