@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import Link from "next/link";
+import PagesClient from "./PagesClient";
 
 export default async function DashboardPage() {
   const s = await getSession();
@@ -34,29 +35,20 @@ export default async function DashboardPage() {
             <Link href="/dashboard" className="rounded-[8px] bg-[var(--color-ink-black)] text-white px-3 py-2 font-medium">
               Tổng quan
             </Link>
-            <Link href="/dashboard" className="rounded-[8px] px-3 py-2 text-[var(--color-iron)] hover:text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)]">
-              Pages
-            </Link>
-            <Link href="/dashboard" className="rounded-[8px] px-3 py-2 text-[var(--color-iron)] hover:text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)]">
-              Bài viết
-            </Link>
-            <Link href="/dashboard" className="rounded-[8px] px-3 py-2 text-[var(--color-iron)] hover:text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)]">
-              Composer
-            </Link>
-            <Link href="/dashboard" className="rounded-[8px] px-3 py-2 text-[var(--color-iron)] hover:text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)]">
-              Insights
-            </Link>
+            <span className="rounded-[8px] px-3 py-2 text-[var(--color-iron)]">Bài viết · T2.1 sắp tới</span>
+            <span className="rounded-[8px] px-3 py-2 text-[var(--color-iron)]">Composer · T3</span>
+            <span className="rounded-[8px] px-3 py-2 text-[var(--color-iron)]">Insights · T4.1</span>
             <Link href="/billing" className="rounded-[8px] px-3 py-2 text-[var(--color-iron)] hover:text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)]">
               Billing
             </Link>
           </nav>
-          <p className="mt-4 text-[11px] text-[var(--color-pebble)]">T1.1 OAuth done · T1.2 Pages tiếp theo</p>
+          <p className="mt-4 text-[11px] text-[var(--color-pebble)]">T1.2 Pages · chọn Page active để dùng cho Posts/Composer</p>
         </aside>
         <main className="space-y-6">
           <div className="rounded-[20px] bg-white border border-[var(--color-mist-gray)] p-6 shadow-[rgba(239,239,239,0.55)_0px_2px_15px_0px]">
             <h1 className="font-display text-[27px] font-bold tracking-[-0.026em]">Chào {s.name} 👋</h1>
             <p className="mt-2 text-[14px] text-[var(--color-iron)]">
-              Đã kết nối Facebook. Bước tiếp theo: chọn Page ở T1.2 để quản lý bài viết.
+              Chọn một Page bên dưới để đặt làm Active — mọi API Posts/Composer sau này sẽ dùng Page này.
             </p>
             <div className="mt-4 flex gap-3">
               <Link
@@ -70,10 +62,7 @@ export default async function DashboardPage() {
               </span>
             </div>
           </div>
-          <div className="rounded-[20px] bg-white border border-[var(--color-mist-gray)] p-6">
-            <h2 className="text-[14px] font-semibold">Kết nối Page</h2>
-            <p className="mt-1 text-[13px] text-[var(--color-iron)]">T1.2 sẽ sync me/accounts và cho chọn Page active.</p>
-          </div>
+          <PagesClient />
         </main>
       </div>
     </div>
