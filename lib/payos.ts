@@ -70,7 +70,10 @@ export function verifyPayosWebhook(data: Record<string, unknown>, signature: str
   const key = process.env.PAYOS_CHECKSUM_KEY;
   if (!key) throw new Error("PAYOS_CHECKSUM_KEY not set");
   const expected = signPayosData(data);
-  return crypto.timingSafeEqual(Buffer.from(expected, "utf8"), Buffer.from(signature, "utf8"));
+  const a = Buffer.from(expected, "utf8");
+  const b = Buffer.from(signature, "utf8");
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
 }
 
 export function generateOrderCode(): number {

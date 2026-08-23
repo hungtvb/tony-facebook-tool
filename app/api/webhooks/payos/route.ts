@@ -15,15 +15,20 @@ export async function POST(req: NextRequest) {
   const code = String(body.code ?? data.code ?? "");
   if (!orderCode) return NextResponse.json({ error: "orderCode missing" }, { status: 400 });
 
-  // Verify signature if present (skip in dev if no checksum)
+  const hasChecksum = !!process.env.PAYOS_CHECKSUM_KEY;
   const sig = (body.signature as string) ?? (body.checksum as string);
-  if (sig && process.env.PAYOS_CHECKSUM_KEY) {
+  if (hasChecksum) {
+    if (!sig) return NextResponse.json({ error: "missing signature", code: "missing_signature" }, { status: 401 });
     try {
       const { verifyPayosWebhook } = await import("@/lib/payos");
       const payload = (body.data ?? body) as Record<string, unknown>;
       const ok = verifyPayosWebhook(payload as Record<string, unknown>, sig);
-      if (!ok) return NextResponse.json({ error: "invalid signature" }, { status: 401 });
-    } catch {}
+      if (!ok) return NextResponse.json({ error: "invalid signature", code: "invalid_signature" }, { status: 401 });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "verify failed";
+      // timingSafeEqual throws if lengths differ — treat as invalid
+      return NextResponse.json({ error: msg, code: "invalid_signature" }, { status: 401 });
+    }
   }
 
   // PayOS success codes: "00" or data.code === "00" etc; also handle mock dev webhook { code: "00" }
@@ -35,11 +40,13 @@ export async function POST(req: NextRequest) {
   }
 
   const order = await db.order.findUnique({ where: { payosOrderCode: orderCode } });
-  if (!order) return NextResponse.json({ error: "order not found" }, { status: 404 });
-  if (order.status === "PAID") return NextResponse.json({ ok: true, alreadyPaid: true });
+  if (!order) return NextResponse.json({ error: "Đơn hàng không tồn tại.", code: "order_not_found" }, { status: 404 });
+  if (order.status === "PAID") return NextResponse.json({ ok: true, alreadyPaid: true, code: "already_paid" }); // idempotent: duplicate webhook is ok
 
   await db.order.update({ where: { payosOrderCode: orderCode }, data: { status: "PAID", paidAt: new Date() } });
-  const expires = new Date();
+  const currentUser = await db.user.findUnique({ where: { id: order.userId } });
+  const base = currentUser?.planExpiresAt && new Date(currentUser.planExpiresAt).getTime() > Date.now() ? new Date(currentUser.planExpiresAt) : new Date();
+  const expires = new Date(base);
   expires.setDate(expires.getDate() + 30);
   await db.user.update({ where: { id: order.userId }, data: { plan: "PRO", planExpiresAt: expires } });
 
