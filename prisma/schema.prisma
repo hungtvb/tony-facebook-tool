@@ -74,6 +74,19 @@ model ScheduledPost {
   @@index([fbPageId, status, scheduledAt])
 }
 
+
+model WebhookEvent {
+  id        String   @id @default(cuid())
+  eventId   String   @unique // FB X-Hub or synthetic id for dedup
+  fbPageId  String?
+  type      String   // comment, inbox, feed etc
+  payload   String   // JSON string
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([fbPageId, read, createdAt])
+}
+
 model Order {
   id               String    @id @default(cuid())
   payosOrderCode   String    @unique

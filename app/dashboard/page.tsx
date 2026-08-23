@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import Link from "next/link";
 import PagesClient from "./PagesClient";
+import InboxBadge from "@/components/InboxBadge";
 
 export default async function DashboardPage() {
   const s = await getSession();
@@ -35,14 +36,17 @@ export default async function DashboardPage() {
             <Link href="/dashboard" className="rounded-[8px] bg-[var(--color-ink-black)] text-white px-3 py-2 font-medium">
               Tổng quan
             </Link>
-            <Link href="/dashboard/posts" className="rounded-[8px] px-3 py-2 text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)] font-medium">
-              Bài viết
+            <Link href="/dashboard/posts" className="rounded-[8px] px-3 py-2 text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)] font-medium flex items-center justify-between">
+              <span>Bài viết</span><InboxBadge />
             </Link>
             <Link href="/dashboard/composer" className="rounded-[8px] px-3 py-2 text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)] font-medium">
               Đăng bài
             </Link>
             <Link href="/dashboard/insights" className="rounded-[8px] px-3 py-2 text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)] font-medium">
               Thống kê
+            </Link>
+            <Link href="/dashboard/bulk" className="rounded-[8px] px-3 py-2 text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)] font-medium">
+              Bulk & Hàng đợi
             </Link>
             <Link href="/billing" className="rounded-[8px] px-3 py-2 text-[var(--color-iron)] hover:text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)]">
               Gói & thanh toán
