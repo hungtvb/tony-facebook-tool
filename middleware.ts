@@ -3,6 +3,24 @@ import type { NextRequest } from "next/server";
 
 const PUBLIC_API = ["/api/auth", "/api/webhooks", "/api/health"];
 
+// Simple in-memory rate limit (per worker, resets on cold start). Enough for abuse guard; production can swap to Redis.
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_POST = 20; // 20 POST /api/pages/* per minute per IP
+const buckets = new Map<string, number[]>();
+function isRateLimited(key: string, max: number, windowMs: number): boolean {
+  const now = Date.now();
+  const arr = buckets.get(key) ?? [];
+  const fresh = arr.filter((t) => now - t < windowMs);
+  fresh.push(now);
+  buckets.set(key, fresh);
+  // prune old keys to avoid memory leak
+  if (buckets.size > 5000) {
+    const oldest = [...buckets.keys()].slice(0, 1000);
+    oldest.forEach((k) => buckets.delete(k));
+  }
+  return fresh.length > max;
+}
+
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
@@ -56,6 +74,14 @@ export function middleware(req: NextRequest) {
     }
   } catch {
     // ignore parse errors, let server route handle full verify
+  }
+  // Rate limit sensitive POSTs (composer, billing)
+  if (req.method === "POST" && (pathname.startsWith("/api/pages/") || pathname.startsWith("/api/billing/"))) {
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? req.headers.get("x-real-ip") ?? "unknown";
+    const key = `${ip}:${pathname.split("/").slice(0,4).join("/")}`;
+    if (isRateLimited(key, RATE_LIMIT_MAX_POST, RATE_LIMIT_WINDOW_MS)) {
+      return NextResponse.json({ error: "Quá nhiều yêu cầu — vui lòng thử lại sau ít phút.", code: "rate_limited" }, { status: 429, headers: { "Retry-After": "60" } as unknown as Record<string,string> });
+    }
   }
   return NextResponse.next();
 }

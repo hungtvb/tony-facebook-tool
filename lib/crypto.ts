@@ -3,6 +3,7 @@ import crypto from "crypto";
 function getKey(): Buffer {
   const secret = process.env.APP_SECRET;
   if (!secret) throw new Error("APP_SECRET is not set");
+  if (secret.length < 32) console.warn("[crypto] APP_SECRET too short (<32) — use 32+ random chars");
   // APP_SECRET should be 32-byte hex (64 chars) or base64 or raw 32 chars; derive 32 bytes via SHA256 if not 32
   const buf = Buffer.from(secret, secret.match(/^[0-9a-f]{64}$/i) ? "hex" : "utf-8");
   if (buf.length === 32) return buf;

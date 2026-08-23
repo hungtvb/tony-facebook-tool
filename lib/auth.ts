@@ -16,6 +16,7 @@ export type SessionPayload = {
 function getJwtSecret(): Uint8Array {
   const s = process.env.APP_SECRET;
   if (!s) throw new Error("APP_SECRET is not set");
+  if (s.length < 32) console.warn("[auth] APP_SECRET too short (<32) — use 32+ random chars");
   return new TextEncoder().encode(s.length < 32 ? s.padEnd(32, "0") : s.slice(0, 64));
 }
 
