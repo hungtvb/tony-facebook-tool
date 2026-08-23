@@ -27,7 +27,10 @@ export default function ComposerClient({ pageId }: { pageId: string }) {
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
     const list = Array.from(e.target.files ?? []);
     const next: FileItem[] = [];
+    const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/gif"];
     for (const f of list.slice(0, 10 - files.length)) {
+      if (!ALLOWED.includes(f.type)) { setErr(`"${f.name}": định dạng không hỗ trợ — chỉ JPEG/PNG/WebP/GIF.`); continue; }
+      if (f.size > 8 * 1024 * 1024) { setErr(`"${f.name}": quá lớn (tối đa 8MB).`); continue; }
       const buf = await f.arrayBuffer();
       const b64 = `data:${f.type};base64,${Buffer.from(buf).toString("base64")}`;
       next.push({ file: f, preview: URL.createObjectURL(f), b64 });
