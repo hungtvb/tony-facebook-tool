@@ -113,7 +113,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ pag
       const human = new Date(max * 1000).toLocaleString("vi-VN");
       return NextResponse.json({ error: `Thời gian hẹn quá xa — phải trước ${human} (tối đa 75 ngày).`, code: "schedule_too_far", hint: `max ${new Date(max * 1000).toISOString()}` }, { status: 400 });
     }
-    }
   }
 
   // Quota check: FREE strictly 30 — pre-check fast, final atomic check at commit time

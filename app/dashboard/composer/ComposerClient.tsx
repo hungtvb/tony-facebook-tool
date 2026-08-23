@@ -147,7 +147,7 @@ export default function ComposerClient({ pageId }: { pageId: string }) {
         <div className="mt-4 rounded-[12px] border border-[var(--color-mist-gray)] bg-[var(--color-warm-canvas)] p-3">
           <label className="text-[12px] font-semibold flex items-center gap-2">Hẹn giờ đăng <span className="font-normal text-[var(--color-iron)]">PRO · 10 phút – 75 ngày</span></label>
           <input type="datetime-local" value={scheduleAt} onChange={(e) => setScheduleAt(e.target.value)} className="mt-2 w-full rounded-[8px] border border-[var(--color-mist-gray)] bg-white px-3 py-2 text-[13px]" />
-          {          <p className="mt-2 text-[11px] text-[var(--color-pebble)]">Chọn theo giờ địa phương. Tối thiểu 10 phút, tối đa 75 ngày kể từ bây giờ.</p>
+          <p className="mt-2 text-[11px] text-[var(--color-pebble)]">Chọn theo giờ địa phương. Tối thiểu 10 phút, tối đa 75 ngày kể từ bây giờ.</p>
           {scheduleAt && (() => {
             const d = new Date(scheduleAt);
             if (isNaN(d.getTime())) return <p className="mt-1 text-[11px] text-[#772914]">Ngày không hợp lệ.</p>;
