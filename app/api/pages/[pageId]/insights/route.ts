@@ -52,7 +52,15 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ page
     const totals = chart.reduce((acc, cur) => ({ impressions: acc.impressions + cur.impressions, engaged: acc.engaged + cur.engaged, engagements: acc.engagements + cur.engagements }), { impressions: 0, engaged: 0, engagements: 0 });
     return NextResponse.json({ period, days, chart, totals, raw: res.data });
   } catch (e) {
-    if (e instanceof FbError) return NextResponse.json({ error: e.message }, { status: e.status });
+    if (e instanceof FbError) {
+      if (e.status === 403 || e.status === 400) {
+        const needsPerm = e.message?.toLowerCase().includes("permission") || e.fbCode === 200 || e.fbCode === 10;
+        return NextResponse.json({ error: needsPerm ? "Cần Facebook phê duyệt quyền xem thống kê (read_insights). Vui lòng đảm bảo Page đã được cấp quyền." : e.message, code: needsPerm ? "needs_permission" : e.fbCode }, { status: needsPerm ? 403 : e.status });
+      }
+      if (e.fbCode === 190) return NextResponse.json({ error: "Phiên Facebook hết hạn.", code: "fb_token_expired" }, { status: 401 });
+      if (e.status === 429) return NextResponse.json({ error: "Facebook đang giới hạn tần suất.", code: "rate_limited" }, { status: 429, headers: { "Retry-After": "60" } as unknown as Record<string,string> });
+      return NextResponse.json({ error: e.message, code: e.fbCode }, { status: e.status });
+    }
     return NextResponse.json({ error: e instanceof Error ? e.message : "insights failed" }, { status: 502 });
   }
 }

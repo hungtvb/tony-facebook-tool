@@ -27,19 +27,28 @@ export default function InsightsClient({ pageId }: { pageId: string }) {
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const load = useCallback(async (p: "7d" | "28d") => {
+  const load = useCallback(async (p: "7d" | "28d", signal?: AbortSignal) => {
     setLoading(true); setErr(null);
     try {
-      const r = await fetch(`/api/pages/${pageId}/insights?period=${p}`, { cache: "no-store" });
+      const r = await fetch(`/api/pages/${pageId}/insights?period=${p}`, { cache: "no-store", signal });
       const j = await r.json();
       if (r.status === 402) { setErr(j.error ?? "Thống kê chỉ dành cho gói PRO — hãy nâng cấp để xem."); setData(null); return; }
+      if (r.status === 403) { setErr(j.error ?? "Cần Facebook phê duyệt quyền xem thống kê."); setData(null); return; }
+      if (r.status === 429) { setErr(j.error ?? "Facebook đang giới hạn tần suất — thử lại sau."); setData(null); return; }
       if (!r.ok) throw new Error(j.error ?? "load failed");
-      setData({ chart: j.chart ?? [], totals: j.totals ?? { impressions: 0, engaged: 0, engagements: 0 } });
-    } catch (e) { setErr(e instanceof Error ? e.message : "Lỗi tải insights"); } finally { setLoading(false); }
+      const chart: Point[] = j.chart ?? [];
+      setData({ chart, totals: j.totals ?? { impressions: 0, engaged: 0, engagements: 0 } });
+    } catch (e) {
+      if ((e as Error).name === "AbortError") return;
+      setErr(e instanceof Error ? e.message : "Lỗi tải insights");
+    } finally { setLoading(false); }
   }, [pageId]);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { load(period); }, [load, period]);
+  useEffect(() => {
+    const ac = new AbortController();
+    load(period, ac.signal);
+    return () => ac.abort();
+  }, [load, period]);
 
   if (err) {
     return (
@@ -51,6 +60,8 @@ export default function InsightsClient({ pageId }: { pageId: string }) {
     );
   }
 
+  const isEmpty = !loading && !err && data && data.chart.length === 0;
+
   return (
     <div className="space-y-4">
       <div className="flex gap-2">
@@ -60,7 +71,13 @@ export default function InsightsClient({ pageId }: { pageId: string }) {
         <span className="ml-auto text-[12px] text-[var(--color-iron)] self-center">{loading ? "Đang tải…" : data ? `${data.chart.length} điểm` : ""}</span>
       </div>
 
-      {data && (
+      {isEmpty && (
+        <div className="rounded-[20px] bg-white border border-dashed border-[var(--color-mist-gray)] p-8 text-center">
+          <p className="text-[14px] font-medium">Chưa có dữ liệu thống kê</p>
+          <p className="mt-1 text-[13px] text-[var(--color-iron)]">Page mới hoặc chưa có hoạt động — cần khoảng 7 ngày để có dữ liệu.</p>
+        </div>
+      )}
+      {data && !isEmpty && (
         <>
           <div className="grid sm:grid-cols-3 gap-4">
             <div className="rounded-[20px] bg-white border border-[var(--color-mist-gray)] p-4">
