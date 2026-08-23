@@ -18,7 +18,7 @@ export default async function PostsPage() {
           <span className="font-mono text-[var(--color-ink-black)]">{active}</span>
         </div>
         <h1 className="font-display mt-2 text-[27px] font-bold tracking-[-0.026em]">Bài viết</h1>
-        <p className="text-[14px] text-[var(--color-iron)]">Tìm kiếm, filter loại, phân trang cursor, xem chi tiết & xóa.</p>
+        <p className="text-[14px] text-[var(--color-iron)]">Tìm kiếm, lọc theo loại, xem chi tiết và xóa bài — ngay trong ứng dụng.</p>
         <div className="mt-6">
           <PostsClient pageId={active} />
         </div>

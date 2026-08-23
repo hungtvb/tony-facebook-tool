@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 type Post = {
   id: string;
@@ -35,7 +35,7 @@ export default function PostsClient({ pageId }: { pageId: string }) {
     return () => clearTimeout(t);
   }, [q]);
 
-  async function load(opts: { after?: string; before?: string } = {}) {
+  const load = useCallback(async (opts: { after?: string; before?: string } = {}) => {
     setLoading(true);
     setErr(null);
     try {
@@ -55,12 +55,12 @@ export default function PostsClient({ pageId }: { pageId: string }) {
     } finally {
       setLoading(false);
     }
-  }
+  }, [pageId, qDebounced, type]);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => {
     load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pageId, qDebounced, type]);
+  }, [load]);
 
   async function openDetail(id: string) {
     try {

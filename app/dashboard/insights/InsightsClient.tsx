@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 type Point = { date: string; impressions: number; engaged: number; engagements: number };
 
@@ -27,7 +27,7 @@ export default function InsightsClient({ pageId }: { pageId: string }) {
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  async function load(p: "7d" | "28d") {
+  const load = useCallback(async (p: "7d" | "28d") => {
     setLoading(true); setErr(null);
     try {
       const r = await fetch(`/api/pages/${pageId}/insights?period=${p}`, { cache: "no-store" });
@@ -35,11 +35,11 @@ export default function InsightsClient({ pageId }: { pageId: string }) {
       if (r.status === 402) { setErr(j.error ?? "Thống kê chỉ dành cho gói PRO — hãy nâng cấp để xem."); setData(null); return; }
       if (!r.ok) throw new Error(j.error ?? "load failed");
       setData({ chart: j.chart ?? [], totals: j.totals ?? { impressions: 0, engaged: 0, engagements: 0 } });
-    } catch (e) { setErr(e instanceof Error ? e.message : "Lỗi tải insights"); }
-    finally { setLoading(false); }
-  }
+    } catch (e) { setErr(e instanceof Error ? e.message : "Lỗi tải insights"); } finally { setLoading(false); }
+  }, [pageId]);
 
-  useEffect(() => { load(period); }, [pageId, period]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { load(period); }, [load, period]);
 
   if (err) {
     return (

@@ -17,8 +17,8 @@ export default async function ComposerPage() {
           <span>·</span>
           <span className="font-mono text-[var(--color-ink-black)]">{active}</span>
         </div>
-        <h1 className="font-display mt-2 text-[27px] font-bold tracking-[-0.026em]">Composer</h1>
-        <p className="text-[14px] text-[var(--color-iron)]">T3.1: text + 1 ảnh FREE (30/th). T3.2 mở multi/video/hẹn giờ cho PRO.</p>
+        <h1 className="font-display mt-2 text-[27px] font-bold tracking-[-0.026em]">Đăng bài</h1>
+        <p className="text-[14px] text-[var(--color-iron)]">Soạn nội dung, thêm ảnh hoặc link. Gói miễn phí 1 ảnh/bài — PRO nhiều ảnh và hẹn giờ.</p>
         <div className="mt-6">
           <ComposerClient pageId={active} />
         </div>
