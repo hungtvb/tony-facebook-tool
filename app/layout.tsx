@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import OfflineBanner from "@/components/OfflineBanner";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -31,7 +32,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="min-h-full flex flex-col bg-[var(--color-warm-canvas)] text-[var(--color-ink-black)]">
         {children}
-      </body>
+        <OfflineBanner />
+    </body>
     </html>
   );
 }

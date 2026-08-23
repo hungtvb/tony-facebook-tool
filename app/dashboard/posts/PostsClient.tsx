@@ -77,6 +77,12 @@ export default function PostsClient({ pageId }: { pageId: string }) {
     load();
   }, [load]);
 
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) { if (e.key === "Escape") setDetail(null); }
+    if (detail) window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [detail]);
+
   async function openDetail(id: string) {
     try {
       const r = await fetch(`/api/pages/${pageId}/posts/${encodeURIComponent(id)}`, { cache: "no-store" });
@@ -144,8 +150,13 @@ export default function PostsClient({ pageId }: { pageId: string }) {
       )}
 
       {loading ? (
-        <div className="rounded-[20px] bg-white border border-[var(--color-mist-gray)] p-8 text-center text-[14px] text-[var(--color-iron)]">
-          Đang tải…
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" aria-busy="true" aria-label="Đang tải">
+          {[0,1,2,3,4,5].map((i) => (
+            <div key={i} className="rounded-[20px] bg-white border border-[var(--color-mist-gray)] overflow-hidden animate-pulse">
+              <div className="h-40 bg-[var(--color-warm-canvas)]" />
+              <div className="p-4 space-y-2"><div className="h-3 bg-[var(--color-warm-canvas)] rounded" /><div className="h-3 bg-[var(--color-warm-canvas)] rounded w-3/4" /></div>
+            </div>
+          ))}
         </div>
       ) : showEmptyNoPosts ? (
         <div className="rounded-[20px] bg-white border border-dashed border-[var(--color-mist-gray)] p-8 text-center">

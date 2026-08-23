@@ -86,7 +86,7 @@ export default function PagesClient() {
         </button>
       </div>
       {err && (
-        <div className="rounded-[12px] bg-[#fff1ec] border border-[#ffd9cc] px-4 py-3 text-[13px] text-[#772914]">
+        <div role="alert" className="rounded-[12px] bg-[#fff1ec] border border-[#ffd9cc] px-4 py-3 text-[13px] text-[#772914]">
           {err}{" "}
           {(err.includes("kết nối lại") || err.includes("hết hạn")) && (
             <a href="/api/auth/facebook" className="underline font-medium">
