@@ -36,33 +36,35 @@ export default async function DashboardPage() {
               Tổng quan
             </Link>
             <Link href="/dashboard/posts" className="rounded-[8px] px-3 py-2 text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)] font-medium">
-              Bài viết · T2.1 ✓
+              Bài viết
             </Link>
             <Link href="/dashboard/composer" className="rounded-[8px] px-3 py-2 text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)] font-medium">
-              Composer · T3.1 ✓
+              Đăng bài
             </Link>
-            <span className="rounded-[8px] px-3 py-2 text-[var(--color-iron)]">Insights · T4.1</span>
+            <Link href="/dashboard/insights" className="rounded-[8px] px-3 py-2 text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)] font-medium">
+              Thống kê
+            </Link>
             <Link href="/billing" className="rounded-[8px] px-3 py-2 text-[var(--color-iron)] hover:text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)]">
-              Billing
+              Gói & thanh toán
             </Link>
           </nav>
-          <p className="mt-4 text-[11px] text-[var(--color-pebble)]">T1.2 Pages · chọn Page active để dùng cho Posts/Composer</p>
+          <p className="mt-4 text-[11px] text-[var(--color-pebble)]">Chọn Page để làm việc với Bài viết, Đăng bài và Thống kê.</p>
         </aside>
         <main className="space-y-6">
           <div className="rounded-[20px] bg-white border border-[var(--color-mist-gray)] p-6 shadow-[rgba(239,239,239,0.55)_0px_2px_15px_0px]">
             <h1 className="font-display text-[27px] font-bold tracking-[-0.026em]">Chào {s.name} 👋</h1>
             <p className="mt-2 text-[14px] text-[var(--color-iron)]">
-              Chọn một Page bên dưới để đặt làm Active — mọi API Posts/Composer sau này sẽ dùng Page này.
+              Chọn một Page bên dưới để sử dụng cho các mục Bài viết, Đăng bài và Thống kê.
             </p>
             <div className="mt-4 flex gap-3">
               <Link
                 href="/api/auth/facebook"
                 className="inline-flex rounded-[8px] bg-black text-white text-[13px] font-medium px-4 py-2 hover:bg-[var(--color-deep-navy)]"
               >
-                Kết nối lại Page
+                Kết nối lại Facebook
               </Link>
               <span className="inline-flex items-center rounded-full bg-[var(--color-warm-canvas)] border border-[var(--color-mist-gray)] px-3 py-1 text-[12px] text-[var(--color-iron)]">
-                FB ID: {s.fbUserId}
+                {s.name} · {s.plan}
               </span>
             </div>
           </div>

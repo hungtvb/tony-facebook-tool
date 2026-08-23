@@ -12,7 +12,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ page
   const user = await db.user.findUnique({ where: { id: s.userId } });
   if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
   if (!isPro(user.plan, user.planExpiresAt)) {
-    return NextResponse.json({ error: "Insights cần PRO", upgradeUrl: "/billing" }, { status: 402 });
+    return NextResponse.json({ error: "Thống kê chỉ dành cho gói PRO — hãy nâng cấp để xem.", upgradeUrl: "/billing" }, { status: 402 });
   }
   const period = req.nextUrl.searchParams.get("period") === "28d" ? "28d" : "7d";
   const days = period === "28d" ? 28 : 7;

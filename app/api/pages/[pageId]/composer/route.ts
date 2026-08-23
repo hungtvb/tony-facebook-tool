@@ -43,17 +43,17 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ pag
 
   // Gates PRO: multi ảnh (>1), scheduled
   if (images.length > 1 && !pro) {
-    return NextResponse.json({ error: "Multi ảnh (2+) cần PRO", upgradeUrl: "/billing", quota: await canPost(user.id, user.plan, user.planExpiresAt) }, { status: 402 });
+    return NextResponse.json({ error: "Đăng nhiều ảnh chỉ dành cho gói PRO — hãy nâng cấp để đăng 2–10 ảnh.", upgradeUrl: "/billing", quota: await canPost(user.id, user.plan, user.planExpiresAt) }, { status: 402 });
   }
   if (scheduled && !pro) {
-    return NextResponse.json({ error: "Hẹn giờ cần PRO", upgradeUrl: "/billing" }, { status: 402 });
+    return NextResponse.json({ error: "Hẹn giờ đăng bài chỉ dành cho gói PRO.", upgradeUrl: "/billing" }, { status: 402 });
   }
   if (scheduled) {
     const now = Math.floor(Date.now() / 1000);
     const min = now + 600; // 10m
     const max = now + 75 * 24 * 3600; // 75d
     if (scheduled < min || scheduled > max) {
-      return NextResponse.json({ error: "scheduled_publish_time phải 10 phút → 75 ngày từ bây giờ (unix seconds)" }, { status: 400 });
+      return NextResponse.json({ error: "Thời gian hẹn đăng phải từ 10 phút đến 75 ngày kể từ bây giờ." }, { status: 400 });
     }
   }
 
@@ -62,7 +62,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ pag
     const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "";
     const proto = req.headers.get("x-forwarded-proto") ?? (host.includes("localhost") ? "http" : "https");
     const upgradeUrl = host ? `${proto}://${host}/billing` : "/billing";
-    return NextResponse.json({ error: "FREE quota exceeded (30/tháng)", quota: check, upgradeUrl }, { status: 402 });
+    return NextResponse.json({ error: "Bạn đã dùng hết 30 bài miễn phí trong tháng — hãy nâng cấp PRO để tiếp tục đăng.", quota: check, upgradeUrl }, { status: 402 });
   }
 
   const page = await db.page.findFirst({ where: { fbPageId: pageId, userId: s.userId } });

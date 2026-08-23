@@ -49,11 +49,11 @@ export default function ComposerClient({ pageId }: { pageId: string }) {
     setErr(null);
     setResult(null);
     const msg = message.trim();
-    if (!msg && files.length === 0 && !link.trim()) { setErr("Nhập nội dung hoặc chọn ảnh/link."); return; }
-    if (files.length > 1 && !pro) { setErr("Multi ảnh (2+) cần PRO — nâng cấp để đăng nhiều ảnh."); return; }
+    if (!msg && files.length === 0 && !link.trim()) { setErr("Nhập nội dung, chọn ảnh hoặc dán link."); return; }
+    if (files.length > 1 && !pro) { setErr("Đăng nhiều ảnh chỉ dành cho gói PRO. Hãy nâng cấp để đăng 2–10 ảnh."); return; }
     let scheduled_publish_time: number | undefined;
     if (scheduleAt) {
-      if (!pro) { setErr("Hẹn giờ cần PRO."); return; }
+      if (!pro) { setErr("Hẹn giờ đăng bài chỉ dành cho gói PRO."); return; }
       const d = new Date(scheduleAt);
       if (isNaN(d.getTime())) { setErr("Ngày hẹn giờ không hợp lệ."); return; }
       scheduled_publish_time = Math.floor(d.getTime() / 1000);
@@ -79,7 +79,7 @@ export default function ComposerClient({ pageId }: { pageId: string }) {
       const j = await r.json();
       if (r.status === 402) { setErr(j.error ?? "Cần PRO hoặc đã hết quota."); return; }
       if (!r.ok) throw new Error(j.error ?? "Đăng bài thất bại");
-      setResult(j.scheduled ? `Đã hẹn giờ! ID: ${j.id}` : `Đã đăng! ID: ${j.id}`);
+      setResult(j.scheduled ? `Đã hẹn lịch đăng bài.` : `Đã đăng bài thành công.`);
       setMessage(""); setLink(""); setScheduleAt("");
       setFiles((prev) => { prev.forEach((f) => URL.revokeObjectURL(f.preview)); return []; });
       const q = await fetch(`/api/pages/${pageId}/composer`).then((x) => x.json()).catch(() => null);
@@ -100,7 +100,7 @@ export default function ComposerClient({ pageId }: { pageId: string }) {
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <h2 className="text-[14px] font-semibold">Soạn bài</h2>
           <div className="flex items-center gap-2">
-            {pro ? <span className="rounded-full bg-[var(--color-deep-navy)] text-white px-3 py-1 text-[11px] font-semibold">PRO</span> : <span className="rounded-full bg-white border border-[var(--color-mist-gray)] px-3 py-1 text-[11px]">FREE</span>}
+            {pro ? <span className="rounded-full bg-[var(--color-deep-navy)] text-white px-3 py-1 text-[11px] font-semibold">PRO</span> : <span className="rounded-full bg-white border border-[var(--color-mist-gray)] px-3 py-1 text-[11px]">Miễn phí</span>}
             {quota && <span className={`rounded-full px-3 py-1 text-[12px] font-medium border ${isExhausted ? "bg-[#fff1ec] border-[#ffd9cc] text-[#772914]" : "bg-[var(--color-warm-canvas)] border-[var(--color-mist-gray)] text-[var(--color-iron)]"}`}>{quota.limit ? `${quota.count}/${quota.limit} · còn ${remaining}` : `Đã đăng ${quota.count} tháng này`}</span>}
           </div>
         </div>
@@ -116,9 +116,9 @@ export default function ComposerClient({ pageId }: { pageId: string }) {
         <div className="mt-4 flex flex-wrap gap-2">
           <label className={`inline-flex items-center gap-2 rounded-[8px] border border-dashed px-4 py-2 text-[13px] font-medium cursor-pointer ${files.length >= 10 ? "opacity-40 pointer-events-none" : "border-[var(--color-mist-gray)] hover:bg-[var(--color-warm-canvas)]"}`}>
             <input type="file" accept="image/*" multiple className="hidden" onChange={onPick} disabled={files.length >= 10} />
-            {files.length === 0 ? "Chọn ảnh (1 FREE, 2-10 cần PRO)" : `Thêm ảnh (${files.length}/10)`}
+            {files.length === 0 ? "Chọn ảnh (Miễn phí 1 ảnh, PRO tối đa 10)" : `Thêm ảnh (${files.length}/10)`}
           </label>
-          {files.length > 0 && files.length > 1 && !pro && <span className="inline-flex items-center rounded-full bg-[#fff1ec] border border-[#ffd9cc] px-3 py-1 text-[11px] text-[#772914]">2+ ảnh cần PRO → sẽ bị chặn 402</span>}
+          {files.length > 0 && files.length > 1 && !pro && <span className="inline-flex items-center rounded-full bg-[#fff1ec] border border-[#ffd9cc] px-3 py-1 text-[11px] text-[#772914]">Nhiều ảnh chỉ dành cho PRO — hãy nâng cấp</span>}
         </div>
 
         {files.length > 0 && (
@@ -142,9 +142,9 @@ export default function ComposerClient({ pageId }: { pageId: string }) {
         />
 
         <div className="mt-4 rounded-[12px] border border-[var(--color-mist-gray)] bg-[var(--color-warm-canvas)] p-3">
-          <label className="text-[12px] font-semibold flex items-center gap-2">Hẹn giờ (PRO) <span className="font-normal text-[var(--color-iron)]">10 phút → 75 ngày</span></label>
+          <label className="text-[12px] font-semibold flex items-center gap-2">Hẹn giờ đăng <span className="font-normal text-[var(--color-iron)]">PRO · 10 phút – 75 ngày</span></label>
           <input type="datetime-local" value={scheduleAt} onChange={(e) => setScheduleAt(e.target.value)} className="mt-2 w-full rounded-[8px] border border-[var(--color-mist-gray)] bg-white px-3 py-2 text-[13px]" />
-          {!pro && scheduleAt && <p className="mt-2 text-[11px] text-[#772914]">Hẹn giờ cần PRO — sẽ trả 402 nếu gửi khi FREE.</p>}
+          {!pro && scheduleAt && <p className="mt-2 text-[11px] text-[#772914]">Hẹn giờ chỉ dành cho gói PRO.</p>}
         </div>
 
         {err && <div className="mt-4 rounded-[12px] bg-[#fff1ec] border border-[#ffd9cc] px-4 py-3 text-[13px] text-[#772914]">{err}</div>}
@@ -152,11 +152,11 @@ export default function ComposerClient({ pageId }: { pageId: string }) {
 
         <div className="mt-4 flex gap-2">
           <button onClick={submit} disabled={loading || isExhausted} className="rounded-[8px] bg-black text-white text-[14px] font-medium px-5 py-2.5 disabled:opacity-40 hover:bg-[var(--color-deep-navy)]">
-            {loading ? "Đang đăng…" : scheduleAt ? "Hẹn giờ" : "Đăng bài"}
+            {loading ? "Đang xử lý…" : scheduleAt ? "Hẹn giờ đăng" : "Đăng bài"}
           </button>
-          {(isExhausted || (!pro && (files.length > 1 || !!scheduleAt))) && <a href="/billing" className="rounded-[8px] bg-[var(--color-deep-navy)] text-white text-[14px] font-medium px-5 py-2.5 inline-flex items-center">Nâng cấp PRO 199k/th</a>}
+          {(isExhausted || (!pro && (files.length > 1 || !!scheduleAt))) && <a href="/billing" className="rounded-[8px] bg-[var(--color-deep-navy)] text-white text-[14px] font-medium px-5 py-2.5 inline-flex items-center">Nâng cấp PRO — 199.000đ/tháng</a>}
         </div>
-        <p className="mt-3 text-[11px] text-[var(--color-pebble)]">FREE: 1 ảnh, 30 bài/tháng. PRO: multi 10 ảnh, hẹn giờ, insights, không giới hạn.</p>
+        <p className="mt-3 text-[11px] text-[var(--color-pebble)]">Miễn phí: 30 bài/tháng, 1 ảnh/bài. PRO: tối đa 10 ảnh, hẹn giờ và xem thống kê.</p>
       </div>
     </div>
   );

@@ -25,17 +25,17 @@ export default function LoginPage({
       <main className="flex-1 flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-[440px] rounded-[20px] bg-white p-8 shadow-[rgba(23,24,26,0.1)_0px_0px_0px_1px,rgba(23,24,26,0.03)_0px_8px_16px_0px] border border-[var(--color-mist-gray)]">
           <div className="inline-flex rounded-full bg-[var(--color-warm-canvas)] border border-[var(--color-mist-gray)] px-3 py-1 text-[12px] font-medium text-[var(--color-iron)]">
-            Kết nối Facebook Page
+            Kết nối Facebook
           </div>
           <h1 className="font-display mt-4 text-[27px] font-bold tracking-[-0.026em] text-[var(--color-ink-black)]">
-            Đăng nhập với Facebook
+            Kết nối Facebook để bắt đầu
           </h1>
           <p className="mt-2 text-[14px] leading-[1.6] text-[var(--color-iron)]">
-            Cho phép quản lý Page: xem bài, đăng bài, hẹn giờ, insights. Token được mã hóa AES-GCM.
+            Cấp quyền quản lý Page để xem, đăng bài, hẹn giờ và xem thống kê.
           </p>
           {error && (
             <div className="mt-4 rounded-[12px] bg-[#fff1ec] border border-[#ffd9cc] px-4 py-3 text-[13px] text-[#772914]">
-              Lỗi: {decodeURIComponent(error)} — thử lại hoặc kiểm tra cấu hình FACEBOOK_APP_ID.
+              Không kết nối được: {decodeURIComponent(error)} — vui lòng thử lại.
             </div>
           )}
           <a
@@ -46,18 +46,8 @@ export default function LoginPage({
             Tiếp tục với Facebook
           </a>
           <p className="mt-4 text-center text-[12px] text-[var(--color-pebble)]">
-            Bằng việc tiếp tục, bạn đồng ý cho phép đọc Page & đăng bài thay mặt Page.
+            Khi tiếp tục, bạn cho phép ứng dụng quản lý Page thay mặt bạn.
           </p>
-          <div className="mt-6 rounded-[12px] bg-[var(--color-warm-canvas)] border border-[var(--color-mist-gray)] p-4">
-            <p className="text-[12px] font-semibold text-[var(--color-ink-black)]">Cần cấu hình</p>
-            <p className="mt-1 text-[12px] leading-[1.5] text-[var(--color-iron)]">
-              Tạo app tại developers.facebook.com → thêm Facebook Login → redirect URI:{" "}
-              <code className="rounded bg-white border border-[var(--color-mist-gray)] px-1 py-0.5 text-[11px]">
-                /api/auth/callback
-              </code>
-              . Đồng bộ <code className="text-[11px]">FACEBOOK_APP_ID</code> vào Vercel env.
-            </p>
-          </div>
         </div>
       </main>
     </div>

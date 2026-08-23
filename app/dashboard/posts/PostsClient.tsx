@@ -74,7 +74,7 @@ export default function PostsClient({ pageId }: { pageId: string }) {
   }
 
   async function del(id: string) {
-    if (!confirm("Xóa bài này? Không thể hoàn tác.")) return;
+    if (!confirm("Xóa bài này khỏi Page? Thao tác không thể hoàn tác.")) return;
     setDeleting(id);
     try {
       const r = await fetch(`/api/pages/${pageId}/posts/${encodeURIComponent(id)}`, { method: "DELETE" });
@@ -95,7 +95,7 @@ export default function PostsClient({ pageId }: { pageId: string }) {
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Tìm theo nội dung…"
+          placeholder="Tìm theo nội dung bài viết…"
           className="flex-1 rounded-[12px] border border-[var(--color-mist-gray)] bg-[var(--color-warm-canvas)] px-3 py-2 text-[14px] outline-none focus:border-[var(--color-deep-navy)]"
         />
         <div className="flex gap-2">
@@ -136,7 +136,7 @@ export default function PostsClient({ pageId }: { pageId: string }) {
                   </div>
                 )}
                 <div className="p-4 flex-1 flex flex-col gap-2">
-                  <p className="text-[13px] leading-[1.5] line-clamp-3">{p.message ?? p.story ?? "(không có nội dung)"}</p>
+                  <p className="text-[13px] leading-[1.5] line-clamp-3">{p.message ?? p.story ?? "— Không có nội dung văn bản —"}</p>
                   <p className="text-[11px] text-[var(--color-pebble)]">{new Date(p.created_time).toLocaleString("vi-VN")}</p>
                   <div className="mt-auto flex gap-2">
                     <button onClick={() => openDetail(p.id)} className="text-[12px] font-medium rounded-[8px] border border-[var(--color-mist-gray)] px-2.5 py-1 hover:bg-[var(--color-warm-canvas)]">
@@ -147,7 +147,7 @@ export default function PostsClient({ pageId }: { pageId: string }) {
                       disabled={deleting === p.id}
                       className="text-[12px] font-medium rounded-[8px] bg-white border border-[#ffd9cc] text-[#772914] px-2.5 py-1 hover:bg-[#fff1ec] disabled:opacity-50"
                     >
-                      {deleting === p.id ? "…" : "Xóa"}
+                      {deleting === p.id ? "Đang xóa…" : "Xóa"}
                     </button>
                     {p.permalink_url && (
                       <a href={p.permalink_url} target="_blank" rel="noreferrer" className="text-[12px] text-[var(--color-deep-navy)] underline ml-auto">
@@ -182,7 +182,7 @@ export default function PostsClient({ pageId }: { pageId: string }) {
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setDetail(null)}>
           <div onClick={(e) => e.stopPropagation()} className="w-full max-w-[640px] rounded-[20px] bg-white p-6 max-h-[85vh] overflow-auto">
             <div className="flex items-start justify-between gap-4">
-              <h3 className="text-[14px] font-semibold">Chi tiết bài</h3>
+              <h3 className="text-[14px] font-semibold">Chi tiết bài viết</h3>
               <button onClick={() => setDetail(null)} className="rounded-full border border-[var(--color-mist-gray)] h-8 w-8 flex items-center justify-center">✕</button>
             </div>
             {detail.full_picture && (

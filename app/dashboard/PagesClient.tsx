@@ -62,7 +62,7 @@ export default function PagesClient() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-[14px] font-semibold text-[var(--color-ink-black)]">Pages của bạn</h2>
+        <h2 className="text-[14px] font-semibold text-[var(--color-ink-black)]">Page của bạn</h2>
         <button
           onClick={load}
           className="text-[13px] font-medium rounded-[8px] border border-[var(--color-mist-gray)] px-3 py-1.5 hover:bg-[var(--color-warm-canvas)]"
@@ -77,7 +77,7 @@ export default function PagesClient() {
         <div className="rounded-[20px] bg-white border border-dashed border-[var(--color-mist-gray)] p-8 text-center">
           <p className="text-[14px] font-medium text-[var(--color-ink-black)]">Chưa có Page nào</p>
           <p className="mt-1 text-[13px] text-[var(--color-iron)]">
-            Tài khoản này chưa quản lý Page nào, hoặc cần cấp quyền <code className="text-[11px]">pages_show_list</code>.
+            Tài khoản này chưa quản lý Page nào, hoặc chưa cấp đủ quyền. Hãy kết nối lại Facebook.
           </p>
           <a href="/api/auth/facebook" className="mt-4 inline-flex rounded-[8px] bg-black text-white text-[13px] font-medium px-4 py-2">
             Kết nối lại Facebook
@@ -105,7 +105,7 @@ export default function PagesClient() {
                   <p className={`text-[12px] truncate ${isActive ? "text-white/70" : "text-[var(--color-iron)]"}`}>{p.category ?? p.fbPageId}</p>
                 </div>
                 {isActive ? (
-                  <span className="shrink-0 rounded-full bg-white text-[var(--color-deep-navy)] text-[11px] font-semibold px-2.5 py-1">Active</span>
+                  <span className="shrink-0 rounded-full bg-white text-[var(--color-deep-navy)] text-[11px] font-semibold px-2.5 py-1">Đang dùng</span>
                 ) : (
                   <button
                     onClick={() => setActivePage(p.fbPageId)}
@@ -122,7 +122,7 @@ export default function PagesClient() {
       )}
       {active && (
         <p className="text-[12px] text-[var(--color-iron)]">
-          Active Page: <span className="font-mono text-[var(--color-ink-black)]">{active}</span> — dùng cho Posts/Composer/Insights ở T2→T4.
+          Đang làm việc với Page <span className="font-medium text-[var(--color-ink-black)]">{active}</span>
         </p>
       )}
     </div>

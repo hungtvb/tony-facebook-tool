@@ -46,6 +46,6 @@ export async function POST(req: NextRequest) {
     await db.order.create({ data: { payosOrderCode: String(link.orderCode), amount: PAYOS_PLAN_AMOUNT, status: "PENDING", userId: user.id } });
     return NextResponse.json({ checkoutUrl: link.checkoutUrl, orderCode: link.orderCode, qrCode: link.qrCode });
   } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : "PayOS error" }, { status: 502 });
+    return NextResponse.json({ error: e instanceof Error ? e.message : "Tạo link PayOS thất bại" }, { status: 502 });
   }
 }

@@ -55,17 +55,15 @@ function Hero() {
     <section className="mx-auto max-w-[1200px] px-6 pt-20 pb-16 text-center">
       <div className="inline-flex items-center gap-2 rounded-full border border-[var(--color-mist-gray)] bg-white px-3 py-1.5 text-[12px] font-medium text-[var(--color-iron)]">
         <span className="h-2 w-2 rounded-full bg-[var(--color-deep-navy)]" />
-        Product — Kết nối Facebook Page trong 30 giây
+        Dành cho quản trị Page Facebook
       </div>
       <h1 className="font-display mx-auto mt-8 max-w-[720px] text-[48px] md:text-[58px] font-extrabold leading-[1.0] tracking-[-0.035em] text-[var(--color-ink-black)]">
         Quản lý Facebook Page
         <br />
-        <span className="text-[var(--color-deep-navy)]">như một studio.</span>
+        <span className="text-[var(--color-deep-navy)]">gọn, nhanh, đúng việc.</span>
       </h1>
       <p className="mx-auto mt-6 max-w-[560px] text-[16px] md:text-[18px] leading-[1.62] text-[var(--color-iron)]">
-        Kết nối Page, xem & đăng bài, hẹn giờ, theo dõi insights — trên nền Cycle warm canvas
-        <span className="font-semibold text-[var(--color-ink-black)]"> #f7f7f7</span> với điểm xuyết
-        <span className="font-semibold text-[var(--color-deep-navy)]"> Deep Navy #0f1c41</span>.
+        Kết nối Page, duyệt và đăng bài, hẹn giờ, xem hiệu quả — tất cả ở một nơi. Bắt đầu miễn phí, nâng cấp khi cần.
       </p>
       <div className="mt-8 flex items-center justify-center gap-4">
         <Link
@@ -83,7 +81,7 @@ function Hero() {
       </div>
       {/* Social proof placeholder */}
       <p className="mt-10 text-[12px] font-medium tracking-wide uppercase text-[var(--color-pebble)]">
-        FREE 30 bài/tháng — Paywall cứng · PayOS 199k/th cho PRO
+        Miễn phí 30 bài/tháng · PRO 199.000đ/tháng
       </p>
     </section>
   );
@@ -93,27 +91,27 @@ function FeatureGrid() {
   const features = [
     {
       title: "Kết nối Page",
-      desc: "OAuth Facebook, long-lived token (60 ngày), list me/accounts, chọn Page active.",
+      desc: "Đăng nhập Facebook, chọn Page bạn quản lý và bắt đầu ngay.",
       wash: "bg-[var(--color-violet-wash)]",
       accent: "text-[var(--color-deep-violet)]",
       badge: "bg-[var(--color-violet-veil)] text-[var(--color-deep-violet)]",
-      badgeLabel: "T1 · Auth",
+      badgeLabel: "Kết nối",
     },
     {
       title: "Quản lý bài viết",
-      desc: "List, search, filter All/Photo/Video/Link, phân trang cursor, detail & xóa.",
+      desc: "Tìm kiếm, lọc theo loại, xem chi tiết và xóa bài ngay trong app.",
       wash: "bg-[var(--color-teal-mist)]",
       accent: "text-[var(--color-deep-teal)]",
       badge: "bg-[var(--color-sky-tint)] text-[var(--color-deep-teal)]",
-      badgeLabel: "T2 · Posts",
+      badgeLabel: "Bài viết",
     },
     {
       title: "Đăng & hẹn giờ",
-      desc: "Composer text + 1 ảnh FREE, multi ảnh/video + schedule 10m–75d PRO.",
+      desc: "Đăng ngay hoặc hẹn lịch. Gói miễn phí 1 ảnh/bài, PRO nhiều ảnh và hẹn giờ linh hoạt.",
       wash: "bg-[var(--color-amber-cream)]",
       accent: "text-[var(--color-deep-amber)]",
       badge: "bg-[var(--color-honey-veil)] text-[var(--color-burnt-sienna)]",
-      badgeLabel: "T3 · Composer",
+      badgeLabel: "Đăng bài",
     },
   ];
   return (
@@ -148,30 +146,30 @@ function Pricing() {
         <div className="grid md:grid-cols-2 gap-8">
           <div className="rounded-[20px] border border-[var(--color-mist-gray)] p-6 bg-[var(--color-warm-canvas)]">
             <div className="inline-flex rounded-full bg-white border border-[var(--color-mist-gray)] px-3 py-1 text-[12px] font-medium text-[var(--color-iron)]">
-              FREE
+              Miễn phí
             </div>
             <p className="mt-4 font-display text-[32px] font-extrabold tracking-[-0.026em] text-[var(--color-ink-black)]">
               0đ
             </p>
-            <p className="text-[13px] text-[var(--color-iron)]">30 bài/tháng · 1-2 Page · text + 1 ảnh</p>
+            <p className="text-[13px] text-[var(--color-iron)]">30 bài/tháng · 1–2 Page · văn bản + 1 ảnh</p>
             <ul className="mt-4 space-y-2 text-[14px] text-[var(--color-ink-black)]">
-              <li>✓ List/search/filter bài viết</li>
-              <li>✓ Đăng text + 1 ảnh</li>
-              <li>✓ Xem & xóa bài</li>
-              <li className="text-[var(--color-iron)]">✕ Hẹn giờ · ✕ Multi/video · ✕ Insights</li>
+              <li>✓ Xem và lọc bài viết</li>
+              <li>✓ Đăng bài kèm 1 ảnh</li>
+              <li>✓ Xem chi tiết & xóa bài</li>
+              <li className="text-[var(--color-iron)]">— Hẹn giờ, nhiều ảnh & thống kê dành cho PRO</li>
             </ul>
           </div>
           <div className="rounded-[20px] border border-[var(--color-deep-navy)] p-6 bg-[var(--color-deep-navy)] text-white">
             <div className="inline-flex rounded-full bg-white px-3 py-1 text-[12px] font-medium text-[var(--color-deep-navy)]">
-              PRO — PayOS
+              PRO
             </div>
-            <p className="mt-4 font-display text-[32px] font-extrabold tracking-[-0.026em]">199k/th</p>
-            <p className="text-[13px] text-white/70">Unlimited Page & bài · đầy đủ tính năng</p>
+            <p className="mt-4 font-display text-[32px] font-extrabold tracking-[-0.026em]">199.000đ/tháng</p>
+            <p className="text-[13px] text-white/70">Không giới hạn Page & bài đăng</p>
             <ul className="mt-4 space-y-2 text-[14px]">
-              <li>✓ Multi ảnh (4-10) + video + link</li>
-              <li>✓ Hẹn giờ 10m–75d</li>
-              <li>✓ Insights + chart 7d/28d</li>
-              <li>✓ Bulk & draft</li>
+              <li>✓ Đăng nhiều ảnh (tối đa 10) & kèm link</li>
+              <li>✓ Hẹn giờ đăng bài</li>
+              <li>✓ Thống kê hiệu quả 7 & 28 ngày</li>
+              <li>✓ Ưu tiên hỗ trợ</li>
             </ul>
             <Link
               href="/login"
@@ -199,15 +197,15 @@ export default function Home() {
             Cách hoạt động
           </h2>
           <p className="mx-auto mt-3 max-w-[560px] text-[14px] leading-[1.62] text-[var(--color-iron)]">
-            1. Kết nối Facebook → 2. Chọn Page → 3. Quản lý & đăng bài. Token mã hóa AES-GCM, middleware bảo vệ mọi API.
+            1. Kết nối Facebook → 2. Chọn Page → 3. Quản lý & đăng bài. Nhanh, an toàn, tập trung vào công việc.
           </p>
         </section>
       </main>
       <footer className="mx-auto max-w-[1200px] px-6 py-8 text-[12px] text-[var(--color-pebble)]">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 border-t border-[var(--color-mist-gray)] pt-6">
-          <span>© {new Date().getFullYear()} Tony Facebook Tool · Cycle Warm Canvas #f7f7f7 · Ink #171618 · Navy #0f1c41</span>
+          <span>© {new Date().getFullYear()} Tony Facebook Tool</span>
           <span className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[var(--color-deep-navy)]" /> Product build — T0.1 scaffold
+            <span className="h-2 w-2 rounded-full bg-[var(--color-deep-navy)]" /> Vận hành ổn định · Bảo mật
           </span>
         </div>
       </footer>
