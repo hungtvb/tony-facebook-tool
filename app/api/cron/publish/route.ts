@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { logger } from "@/lib/logger";
 import db from "@/lib/db";
 import { decrypt } from "@/lib/crypto";
 import { createPagePost, FbError } from "@/lib/fb";
@@ -99,5 +100,6 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  logger.info("cron_publish", { processed: results.length, results: results.slice(0,5) });
   return NextResponse.json({ ok: true, processed: results.length, results });
 }

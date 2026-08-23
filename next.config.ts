@@ -1,5 +1,12 @@
 import type { NextConfig } from "next";
 
+const withSentry = (() => {
+  try {
+    const { withSentryConfig } = require("@sentry/nextjs");
+    return (c: NextConfig) => withSentryConfig(c, { silent: true });
+  } catch { return (c: NextConfig) => c; }
+})();
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: { remotePatterns: [{ hostname: "**.fbcdn.net" }, { hostname: "**.facebook.com" }] },
@@ -18,4 +25,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentry(nextConfig);

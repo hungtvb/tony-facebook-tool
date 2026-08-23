@@ -1,3 +1,5 @@
+import { logger } from "./logger";
+
 const FB_GRAPH_VERSION = "v20.0";
 const FB_GRAPH_BASE = `https://graph.facebook.com/${FB_GRAPH_VERSION}`;
 
@@ -54,6 +56,7 @@ export async function fbFetch<T>(
     const err = (json.error ?? json) as Record<string, unknown>;
     const message = (err.message as string) ?? `FB API error ${res.status}`;
     const code = err.code as number | undefined;
+    logger.warn("fb_api_error", { path, status: res.status, code, message });
     const subcode = err.error_subcode as number | undefined;
     throw new FbError(message, res.status, code, subcode);
   }

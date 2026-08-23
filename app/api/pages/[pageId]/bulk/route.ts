@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
+import { logger } from "@/lib/logger";
 import db from "@/lib/db";
 import { decrypt } from "@/lib/crypto";
 import { isPro } from "@/lib/quota";
@@ -119,8 +120,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ pag
     }
   }
 
+  logger.info("bulk_import", { pageId, total: rows.length } as unknown as Record<string, unknown>);
   const okCount = results.filter((r) => r.ok).length;
   const failCount = results.length - okCount;
+  logger.info("bulk_import_result", { okCount, failCount } as unknown as Record<string, unknown>);
   return NextResponse.json({ ok: failCount === 0, imported: okCount, failed: failCount, results });
 }
 
