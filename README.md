@@ -34,6 +34,8 @@ npm run dev      # http://localhost:3000
 npm run build
 npx tsc --noEmit
 npm run lint
+npx prisma generate
+npx prisma db push
 ```
 
 ## Env
@@ -42,12 +44,30 @@ npm run lint
 FACEBOOK_APP_ID=
 FACEBOOK_APP_SECRET=
 DATABASE_URL="file:./dev.db"
-APP_SECRET= # AES-GCM key for token encryption
+APP_SECRET= # 32+ chars, dùng cho AES-GCM + jose JWT
 PAYOS_CLIENT_ID=
 PAYOS_API_KEY=
 PAYOS_CHECKSUM_KEY=
+PAYOS_API_URL=https://api-merchant.payos.vn
+NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
+
+Tạo FB app: https://developers.facebook.com → Facebook Login → Valid OAuth Redirect URI = `https://YOUR_DOMAIN/api/auth/callback` (và `http://localhost:3000/api/auth/callback` cho dev).
+
+## Routes
+
+- `/` landing Cycle, `/login`, `/dashboard` (Pages), `/dashboard/posts`, `/dashboard/composer`, `/dashboard/insights` (PRO), `/billing`
+- `GET /api/auth/facebook`, `GET /api/auth/callback`, `POST /api/auth/logout`, `GET /api/me`, `GET /api/health`
+- `GET /api/pages` + `POST /api/pages` (active), `GET /api/pages/[pageId]/posts?q&type&after&before`, `GET|DELETE /api/pages/[pageId]/posts/[postId]`
+- `GET|POST /api/pages/[pageId]/composer` (FREE 1 ảnh, PRO multi+schedule), `GET /api/pages/[pageId]/insights?period=7d|28d` (PRO)
+- `GET|POST /api/billing/create`, `POST /api/webhooks/payos`
+
+## Deploy (Vercel)
+
+1. Import repo vào Vercel, set env vars như trên (DATABASE_URL = Postgres `postgresql://...`, ví dụ Neon/Supabase).
+2. `npx prisma db push` hoặc `migrate deploy` trên prod DB lần đầu.
+3. PayOS webhook URL: `https://YOUR_DOMAIN/api/webhooks/payos`.
 
 ## Tickets
 
-T0.1 Scaffold (ready) → T0.2 → T1.1 → T1.2 → T2.1/T3.1 → T3.2 → T4.1/T4.2 → T4.4 → T4.3
+T0.1 Scaffold → T0.2 Foundation → T1.1 OAuth → T1.2 Pages → T2.1 Posts → T3.1 Composer FREE → T3.2 Composer PRO → T4.1 Insights → T4.2 Billing → T4.3 Polish — **DONE**

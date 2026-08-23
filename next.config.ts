@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Allow FB images
+  images: { remotePatterns: [{ hostname: "**.fbcdn.net" }, { hostname: "**.facebook.com" }] },
 };
 
 export default nextConfig;
