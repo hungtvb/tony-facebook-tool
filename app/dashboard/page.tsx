@@ -38,7 +38,9 @@ export default async function DashboardPage() {
             <Link href="/dashboard/posts" className="rounded-[8px] px-3 py-2 text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)] font-medium">
               Bài viết · T2.1 ✓
             </Link>
-            <span className="rounded-[8px] px-3 py-2 text-[var(--color-iron)]">Composer · T3</span>
+            <Link href="/dashboard/composer" className="rounded-[8px] px-3 py-2 text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)] font-medium">
+              Composer · T3.1 ✓
+            </Link>
             <span className="rounded-[8px] px-3 py-2 text-[var(--color-iron)]">Insights · T4.1</span>
             <Link href="/billing" className="rounded-[8px] px-3 py-2 text-[var(--color-iron)] hover:text-[var(--color-ink-black)] hover:bg-[var(--color-warm-canvas)]">
               Billing
