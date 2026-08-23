@@ -66,4 +66,6 @@ export async function setSessionCookie(payload: SessionPayload) {
 export async function clearSessionCookie() {
   const store = await cookies();
   store.delete(SESSION_COOKIE);
+  // Also clear activePageId helper cookie if present (Pages robustness)
+  try { store.delete("active_page_id"); } catch {}
 }

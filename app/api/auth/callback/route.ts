@@ -11,11 +11,26 @@ export async function GET(req: NextRequest) {
   const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "localhost:3000";
   const proto = req.headers.get("x-forwarded-proto") ?? (host.includes("localhost") ? "http" : "https");
   const origin = `${proto}://${host}`;
-  if (error) return NextResponse.redirect(`${origin}/login?error=${encodeURIComponent(error)}`);
-  if (!code || !state) return NextResponse.redirect(`${origin}/login?error=fb_denied`);
+  if (error) {
+    const errCode = error === "access_denied" ? "access_denied" : error;
+    const res = NextResponse.redirect(`${origin}/login?error=${encodeURIComponent(errCode)}`);
+    // Clear stale oauth state on deny so retry starts fresh
+    res.cookies.delete("__tony_oauth_state");
+    console.warn("[auth/callback] FB returned error:", error, "state_present:", !!state);
+    return res;
+  }
+  if (!code || !state) {
+    const res = NextResponse.redirect(`${origin}/login?error=fb_denied`);
+    res.cookies.delete("__tony_oauth_state");
+    console.warn("[auth/callback] missing code/state", { hasCode: !!code, hasState: !!state });
+    return res;
+  }
   const expected = req.cookies.get("__tony_oauth_state")?.value;
   if (!expected || expected !== state) {
-    return NextResponse.redirect(`${origin}/login?error=state_mismatch`);
+    const res = NextResponse.redirect(`${origin}/login?error=state_mismatch`);
+    res.cookies.delete("__tony_oauth_state");
+    console.warn("[auth/callback] state mismatch", { expected: expected?.slice(0, 12), got: state?.slice(0, 12) });
+    return res;
   }
   let next = "/dashboard";
   try {

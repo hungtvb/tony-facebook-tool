@@ -34,8 +34,12 @@ export default function LoginPage({
             Cấp quyền quản lý Page để xem, đăng bài, hẹn giờ và xem thống kê.
           </p>
           {error && (
-            <div className="mt-4 rounded-[12px] bg-[#fff1ec] border border-[#ffd9cc] px-4 py-3 text-[13px] text-[#772914]">
-              Không kết nối được: {decodeURIComponent(error)} — vui lòng thử lại.
+            <div className="mt-4 rounded-[12px] border px-4 py-3 text-[13px]" style={{ background: error === "access_denied" ? "#eef2ff" : error === "state_mismatch" ? "#fff7ed" : "#fff1ec", borderColor: error === "access_denied" ? "#c7d2fe" : error === "state_mismatch" ? "#fed7aa" : "#ffd9cc", color: error === "access_denied" ? "#3730a3" : error === "state_mismatch" ? "#7c2d12" : "#772914" }}>
+              {error === "access_denied" && <>Bạn đã từ chối cấp quyền. Vui lòng thử lại và chọn <b>Cho phép</b> để tiếp tục.</>}
+              {error === "state_mismatch" && <>Phiên đăng nhập đã hết hạn (10 phút). Vui lòng bấm <b>Tiếp tục với Facebook</b> lại.</>}
+              {error === "session_expired" && <>Phiên đã hết hạn. Vui lòng đăng nhập lại.</>}
+              {error === "state_expired" && <>Phiên đã hết hạn. Vui lòng đăng nhập lại.</>}
+              {!["access_denied", "state_mismatch", "session_expired", "state_expired"].includes(error) && <>Không kết nối được: {decodeURIComponent(error)} — vui lòng thử lại.</>}
             </div>
           )}
           <a

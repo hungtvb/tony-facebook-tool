@@ -30,7 +30,32 @@ export function middleware(req: NextRequest) {
     const url = req.nextUrl.clone();
     url.pathname = "/login";
     url.searchParams.set("next", pathname);
-    return NextResponse.redirect(url);
+    const res = NextResponse.redirect(url);
+    // Avoid caching the redirect — prevents stale session after APP_SECRET rotation
+    res.headers.set("Cache-Control", "no-store");
+    return res;
+  }
+  // Validate session signature without DB hit (jose verify). Expired/invalid -> clear cookie + redirect.
+  // We keep it lightweight: try decode via jose; if it throws, treat as invalid.
+  // Note: middleware is edge-compatible — we only check token presence + basic expiry claim; full verify happens in server components/routes via lib/auth.
+  // If token looks expired (exp < now), redirect to login with next.
+  try {
+    const parts = token.split(".");
+    if (parts.length === 3) {
+      const payload = JSON.parse(Buffer.from(parts[1] ?? "", "base64url").toString("utf-8")) as { exp?: number };
+      if (payload.exp && payload.exp * 1000 < Date.now()) {
+        const url = req.nextUrl.clone();
+        url.pathname = "/login";
+        url.searchParams.set("next", pathname);
+        url.searchParams.set("error", "session_expired");
+        const res = NextResponse.redirect(url);
+        res.cookies.delete("__tony_session");
+        res.headers.set("Cache-Control", "no-store");
+        return res;
+      }
+    }
+  } catch {
+    // ignore parse errors, let server route handle full verify
   }
   return NextResponse.next();
 }
