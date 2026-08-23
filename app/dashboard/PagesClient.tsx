@@ -10,17 +10,32 @@ export default function PagesClient() {
   const [active, setActive] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
+  const [warn, setWarn] = useState<string | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
 
   async function load() {
     setLoading(true);
     setErr(null);
+    setWarn(null);
     try {
       const r = await fetch("/api/pages", { cache: "no-store" });
       const j = await r.json();
-      if (!r.ok) throw new Error(j.error ?? "load failed");
+      // 401 expired -> show reconnect; 429 rate limit already handled by API returning 200 with warning
+      if (r.status === 401 && j.code === "fb_token_expired") {
+        setErr(j.error ?? "Phiên Facebook hết hạn — vui lòng kết nối lại.");
+        // keep cached pages if any were returned
+        if (j.pages) setPages(j.pages);
+        if (j.activePageId) setActive(j.activePageId);
+        return;
+      }
+      if (r.status === 429) {
+        setWarn(j.error ?? "Facebook đang giới hạn tần suất — vui lòng thử lại sau.");
+      }
+      if (!r.ok && r.status !== 200) throw new Error(j.error ?? "load failed");
       setPages(j.pages ?? []);
       setActive(j.activePageId ?? null);
+      if (j.warning) setWarn(j.warning);
+      // 401 with pages (token expired but cache exists) comes as 200 + warning
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Lỗi tải Pages");
     } finally {
@@ -71,7 +86,22 @@ export default function PagesClient() {
         </button>
       </div>
       {err && (
-        <div className="rounded-[12px] bg-[#fff1ec] border border-[#ffd9cc] px-4 py-3 text-[13px] text-[#772914]">{err}</div>
+        <div className="rounded-[12px] bg-[#fff1ec] border border-[#ffd9cc] px-4 py-3 text-[13px] text-[#772914]">
+          {err}{" "}
+          {(err.includes("kết nối lại") || err.includes("hết hạn")) && (
+            <a href="/api/auth/facebook" className="underline font-medium">
+              Kết nối lại Facebook
+            </a>
+          )}
+        </div>
+      )}
+      {warn && !err && (
+        <div className="rounded-[12px] bg-[#fffbeb] border border-[#fde68a] px-4 py-3 text-[13px] text-[#92400e] flex items-center justify-between gap-3">
+          <span>{warn}</span>
+          <button onClick={load} className="shrink-0 rounded-[8px] bg-white border border-[#fde68a] px-3 py-1 text-[12px] font-medium">
+            Thử lại
+          </button>
+        </div>
       )}
       {pages.length === 0 ? (
         <div className="rounded-[20px] bg-white border border-dashed border-[var(--color-mist-gray)] p-8 text-center">
