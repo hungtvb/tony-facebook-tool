@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import db from "@/lib/db";
 
-export async function GET() {
-  // Health: show last 5 orders
-  const orders = await db.order.findMany({ orderBy: { createdAt: "desc" }, take: 5 });
-  return NextResponse.json({ ok: true, orders });
+export async function GET(req: NextRequest) {
+  // Auth-gated: only own orders (was leaking all users' orders)
+  const { getSession } = await import("@/lib/auth");
+  const s = await getSession();
+  if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const orders = await db.order.findMany({ where: { userId: s.userId }, orderBy: { createdAt: "desc" }, take: 5 });
+  // Never leak amount across users; this user only
+  return NextResponse.json({ ok: true, orders: orders.map((o) => ({ id: o.id, payosOrderCode: o.payosOrderCode, amount: o.amount, status: o.status, createdAt: o.createdAt, paidAt: o.paidAt })) });
 }
 
 export async function POST(req: NextRequest) {

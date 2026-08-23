@@ -110,13 +110,21 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ ok: true, stored });
 }
 
-// Inbox helper: GET list
+// Deprecated: use PATCH /api/inbox instead — keep auth-gated for backwards compat
 export async function PUT(req: NextRequest) {
-  // Mark read: ?id=xxx or { ids: [] }
+  const { getSession } = await import("@/lib/auth");
+  const s = await getSession();
+  if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const owned = await db.page.findMany({ where: { userId: s.userId }, select: { fbPageId: true } });
+  const ownedIds = new Set(owned.map((p) => p.fbPageId));
   const body = (await req.json().catch(() => ({}))) as { ids?: string[] };
   const id = req.nextUrl.searchParams.get("id");
   const ids = body.ids ?? (id ? [id] : []);
   if (ids.length === 0) return NextResponse.json({ error: "id required" }, { status: 400 });
-  await db.webhookEvent.updateMany({ where: { id: { in: ids } }, data: { read: true } });
+  // Only own pages
+  const events = await db.webhookEvent.findMany({ where: { id: { in: ids } } as never });
+  const allowed = events.filter((e) => !e.fbPageId || ownedIds.has(e.fbPageId)).map((e) => e.id);
+  if (allowed.length === 0) return NextResponse.json({ error: "Not found", code: "not_found" }, { status: 404 });
+  await db.webhookEvent.updateMany({ where: { id: { in: allowed } }, data: { read: true } });
   return NextResponse.json({ ok: true });
 }
