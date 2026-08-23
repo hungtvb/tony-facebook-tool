@@ -105,8 +105,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ pag
     const now = Math.floor(Date.now() / 1000);
     const min = now + 600;
     const max = now + 75 * 24 * 3600;
-    if (scheduled < min || scheduled > max) {
-      return NextResponse.json({ error: "Thời gian hẹn đăng phải từ 10 phút đến 75 ngày kể từ bây giờ.", code: "schedule_out_of_range", hint: `min ${new Date(min * 1000).toISOString()} max ${new Date(max * 1000).toISOString()}` }, { status: 400 });
+    if (scheduled < min) {
+      const human = new Date(min * 1000).toLocaleString("vi-VN");
+      return NextResponse.json({ error: `Thời gian hẹn quá gần — phải sau ${human} (ít nhất 10 phút kể từ bây giờ).`, code: "schedule_too_soon", hint: `min ${new Date(min * 1000).toISOString()}` }, { status: 400 });
+    }
+    if (scheduled > max) {
+      const human = new Date(max * 1000).toLocaleString("vi-VN");
+      return NextResponse.json({ error: `Thời gian hẹn quá xa — phải trước ${human} (tối đa 75 ngày).`, code: "schedule_too_far", hint: `max ${new Date(max * 1000).toISOString()}` }, { status: 400 });
+    }
     }
   }
 

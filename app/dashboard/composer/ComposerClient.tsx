@@ -147,7 +147,16 @@ export default function ComposerClient({ pageId }: { pageId: string }) {
         <div className="mt-4 rounded-[12px] border border-[var(--color-mist-gray)] bg-[var(--color-warm-canvas)] p-3">
           <label className="text-[12px] font-semibold flex items-center gap-2">Hẹn giờ đăng <span className="font-normal text-[var(--color-iron)]">PRO · 10 phút – 75 ngày</span></label>
           <input type="datetime-local" value={scheduleAt} onChange={(e) => setScheduleAt(e.target.value)} className="mt-2 w-full rounded-[8px] border border-[var(--color-mist-gray)] bg-white px-3 py-2 text-[13px]" />
-          {!pro && scheduleAt && <p className="mt-2 text-[11px] text-[#772914]">Hẹn giờ chỉ dành cho gói PRO.</p>}
+          {          <p className="mt-2 text-[11px] text-[var(--color-pebble)]">Chọn theo giờ địa phương. Tối thiểu 10 phút, tối đa 75 ngày kể từ bây giờ.</p>
+          {scheduleAt && (() => {
+            const d = new Date(scheduleAt);
+            if (isNaN(d.getTime())) return <p className="mt-1 text-[11px] text-[#772914]">Ngày không hợp lệ.</p>;
+            const diffMin = Math.round((d.getTime() - Date.now()) / 60000);
+            if (diffMin < 10) return <p className="mt-1 text-[11px] text-[#772914]">Còn {diffMin} phút — cần ít nhất 10 phút.</p>;
+            if (diffMin > 75 * 1440) return <p className="mt-1 text-[11px] text-[#772914]">Vượt quá 75 ngày.</p>;
+            return <p className="mt-1 text-[11px] text-[#1b5e20]">Sẽ đăng lúc {d.toLocaleString("vi-VN")} (còn ~{diffMin < 1440 ? `${diffMin} phút` : `${Math.round(diffMin/1440)} ngày`}).</p>;
+          })()}
+          {!pro && scheduleAt && <p className="mt-1 text-[11px] text-[#772914]">Hẹn giờ chỉ dành cho gói PRO — hãy nâng cấp.</p>}
         </div>
 
         {err && <div className="mt-4 rounded-[12px] bg-[#fff1ec] border border-[#ffd9cc] px-4 py-3 text-[13px] text-[#772914]">{err}</div>}
