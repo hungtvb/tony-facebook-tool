@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tony Facebook Tool
 
-## Getting Started
+> **Product** — Web app quản lý Facebook Page (không phải MVP cắt gọt)
+> **Design:** Cycle (DESIGN 6) — Warm Canvas `#f7f7f7` · Ink Black `#171618` · Deep Navy `#0f1c41`
+> **Board:** `tony-facebook-tool` (12 tickets) · **Repo:** https://github.com/hungtvb/tony-facebook-tool
 
-First, run the development server:
+## Stack
+
+- Next.js 15 App Router + TypeScript
+- Tailwind CSS v4 (`@import "tailwindcss"`, `@theme inline`)
+- Fonts: Inter 400/500/600 (body/nav) + Plus Jakarta Sans 700/800 (thay Eudoxus Sans cho heading ≥32px)
+- Prisma + SQLite dev / Postgres prod
+- Graph API v20 wrapper `lib/fb.ts`
+
+## Tính năng chính
+
+1. **Kết nối Page** — OAuth FB → long-lived token (60d) → `me/accounts`
+2. **Quản lý bài viết** — list/search/filter/pagination, detail, delete
+3. **Đăng bài** — text + 1 ảnh FREE (30/tháng paywall cứng), multi/video PRO
+4. **Hẹn giờ** — `scheduled_publish_time` 10m–75d (PRO)
+5. **Insights** — reach/engagement + chart 7d/28d (PRO)
+6. **Billing** — PayOS 199k/th, webhook → `plan=PRO`, quota reset hàng tháng
+
+## FREE vs PRO
+
+- **FREE:** 1-2 Page, 30 bài/tháng, text+1 ảnh — vượt → `402 { upgradeUrl }`
+- **PRO 199k/th (PayOS):** unlimited, multi/video, hẹn giờ, insights
+
+## Dev
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build
+npx tsc --noEmit
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Env
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```env
+FACEBOOK_APP_ID=
+FACEBOOK_APP_SECRET=
+DATABASE_URL="file:./dev.db"
+APP_SECRET= # AES-GCM key for token encryption
+PAYOS_CLIENT_ID=
+PAYOS_API_KEY=
+PAYOS_CHECKSUM_KEY=
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tickets
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+T0.1 Scaffold (ready) → T0.2 → T1.1 → T1.2 → T2.1/T3.1 → T3.2 → T4.1/T4.2 → T4.4 → T4.3

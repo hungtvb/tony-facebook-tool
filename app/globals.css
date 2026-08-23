@@ -1,26 +1,139 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Cycle — Core neutrals */
+  --color-ink-black: #171618;
+  --color-pure-black: #000000;
+  --color-paper-white: #ffffff;
+  --color-warm-canvas: #f7f7f7;
+  --color-mist-gray: #efefef;
+  --color-stone-gray: #dadada;
+  --color-pewter: #bababa;
+  --color-iron: #727578;
+  --color-lead: #8b8d8f;
+  --color-pebble: #7d7d7d;
+
+  /* Cycle — Jewel accents (primary = Deep Navy per Đại ca choice) */
+  --color-deep-teal: #004d60;
+  --color-deep-violet: #38296c;
+  --color-deep-amber: #6c4800;
+  --color-deep-plum: #46122d;
+  --color-deep-navy: #0f1c41;
+  --color-deep-maroon: #663220;
+  --color-deep-umber: #772914;
+  --color-deep-indigo: #241a42;
+  --color-burnt-sienna: #412e0a;
+
+  /* Cycle — Tinted washes */
+  --color-violet-wash: #f5f0ff;
+  --color-teal-mist: #defafe;
+  --color-amber-cream: #fff6e1;
+  --color-apricot-wash: #fff1ec;
+  --color-violet-veil: #e7e0fe;
+  --color-sky-tint: #cfeff8;
+  --color-honey-veil: #feedcc;
+
+  /* Semantic aliases — Đại ca 3-color focus */
+  --color-background: var(--color-warm-canvas);
+  --color-foreground: var(--color-ink-black);
+  --color-accent: var(--color-deep-navy);
+  --color-border: var(--color-mist-gray);
+  --color-muted: var(--color-iron);
+
+  /* Surfaces */
+  --surface-warm-canvas: #f7f7f7;
+  --surface-paper-white: #ffffff;
+  --surface-tinted-wash: #f5f0ff;
+  --surface-ink-overlay: #171618;
+
+  /* Spacing */
+  --spacing-5: 5px;
+  --spacing-6: 6px;
+  --spacing-8: 8px;
+  --spacing-10: 10px;
+  --spacing-12: 12px;
+  --spacing-16: 16px;
+  --spacing-21: 21px;
+  --spacing-22: 22px;
+  --spacing-24: 24px;
+  --spacing-26: 26px;
+  --spacing-28: 28px;
+  --spacing-31: 31px;
+  --spacing-32: 32px;
+  --spacing-42: 42px;
+  --spacing-66: 66px;
+  --spacing-120: 120px;
+
+  /* Layout */
+  --page-max-width: 1200px;
+  --section-gap: 80px;
+  --card-padding: 24px;
+
+  /* Radii — Cycle signature */
+  --radius-cards: 20px;
+  --radius-badges: 100px;
+  --radius-images: 12px;
+  --radius-inputs: 20px;
+  --radius-buttons: 8px;
+  --radius-largesurfaces: 27px;
+
+  /* Type scale */
+  --text-caption: 12px;
+  --text-body: 15px;
+  --text-subheading: 21px;
+  --text-heading-sm: 27px;
+  --text-heading: 32px;
+  --text-heading-lg: 48px;
+  --text-display: 58px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--color-background);
+  --color-foreground: var(--color-foreground);
+  --color-ink-black: var(--color-ink-black);
+  --color-paper-white: var(--color-paper-white);
+  --color-warm-canvas: var(--color-warm-canvas);
+  --color-mist-gray: var(--color-mist-gray);
+  --color-iron: var(--color-iron);
+  --color-deep-navy: var(--color-deep-navy);
+  --color-deep-violet: var(--color-deep-violet);
+  --color-deep-teal: var(--color-deep-teal);
+  --color-violet-wash: var(--color-violet-wash);
+  --color-teal-mist: var(--color-teal-mist);
+  --color-amber-cream: var(--color-amber-cream);
+  --color-apricot-wash: var(--color-apricot-wash);
+  --color-violet-veil: var(--color-violet-veil);
+  --color-sky-tint: var(--color-sky-tint);
+  --color-honey-veil: var(--color-honey-veil);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-eudoxus);
+  --radius-cards: var(--radius-cards);
+  --radius-badges: var(--radius-badges);
+  --radius-buttons: var(--radius-buttons);
+  --shadow-md: rgba(239, 239, 239, 0.55) 0px 2px 15px 0px;
+  --shadow-subtle-2: rgba(23, 24, 26, 0.1) 0px 0px 0px 1px, rgba(23, 24, 26, 0.03) 0px 8px 16px 0px;
+  --shadow-subtle-3: rgba(23, 24, 26, 0.1) 0px 0px 0px 1px, rgba(23, 24, 26, 0.03) 0px 16px 16px 0px, rgba(23, 24, 26, 0.05) 0px 6px 12px 0px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: var(--color-mist-gray);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-warm-canvas);
+  color: var(--color-ink-black);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Eudoxus display — only headings >=32px */
+.font-display {
+  font-family: var(--font-eudoxus), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.035em;
 }

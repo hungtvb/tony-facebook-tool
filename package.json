@@ -1,5 +1,6 @@
 {
-  "name": "app",
+  "name": "tony-facebook-tool",
+  "description": "Tony Facebook Tool — Product: quan ly Facebook Page (Cycle #f7f7f7 #171618 #0f1c41)",
   "version": "0.1.0",
   "private": true,
   "scripts": {
