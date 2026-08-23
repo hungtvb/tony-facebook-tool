@@ -22,6 +22,7 @@ model User {
   pages                 Page[]
   quotas                Quota[]
   orders                Order[]
+  scheduledPosts        ScheduledPost[]
 }
 
 model Page {
@@ -49,6 +50,28 @@ model Quota {
 
   @@unique([userId, period])
   @@index([userId])
+}
+
+
+model ScheduledPost {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pageId       String
+  fbPageId     String
+  message      String?
+  link         String?
+  imageUrls    String?   // JSON array of urls if any
+  scheduledAt  DateTime
+  status       String    @default("PENDING") // PENDING | PUBLISHED | FAILED | CANCELLED
+  attempts     Int       @default(0)
+  lastError    String?
+  fbPostId     String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([fbPageId, status, scheduledAt])
 }
 
 model Order {
