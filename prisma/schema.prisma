@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                    String   @id @default(cuid())
+  fbUserId              String   @unique
+  name                  String
+  email                 String?
+  avatar                String?
+  accessTokenEncrypted  String
+  plan                  String   @default("FREE")
+  planExpiresAt         DateTime?
+  activePageId          String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  pages                 Page[]
+  quotas                Quota[]
+  orders                Order[]
+}
+
+model Page {
+  id                    String   @id @default(cuid())
+  fbPageId              String   @unique
+  name                  String
+  category              String?
+  pictureUrl            String?
+  accessTokenEncrypted  String
+  userId                String
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Quota {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  period    String
+  count     Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, period])
+  @@index([userId])
+}
+
+model Order {
+  id               String    @id @default(cuid())
+  payosOrderCode   String    @unique
+  amount           Int
+  status           String    @default("PENDING")
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt        DateTime  @default(now())
+  paidAt           DateTime?
+}

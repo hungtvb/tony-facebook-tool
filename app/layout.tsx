@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     "Kết nối và quản lý Facebook Page: xem bài viết, đăng bài, hẹn giờ, insights. Paywall cứng FREE 30 bài/tháng.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="vi"
